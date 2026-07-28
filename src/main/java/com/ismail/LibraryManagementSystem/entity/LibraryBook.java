@@ -22,4 +22,6 @@ public class LibraryBook {
     private Integer availableCopies;
 
     private String rackNumber;
+
+    private Boolean available;
 }

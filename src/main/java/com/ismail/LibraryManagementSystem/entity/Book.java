@@ -22,4 +22,6 @@ public class Book {
 
     @Column(unique = true)
     private String isbn;
+
+    private Integer publicationYear;
 }
