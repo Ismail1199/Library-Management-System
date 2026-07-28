@@ -17,4 +17,8 @@ public interface LibraryBookRepository extends JpaRepository<LibraryBook, Long> 
 
     List<LibraryBook> findByBook(Book book);
 
+    boolean existsByBook(Book book);
+
+    List<LibraryBook> findByLibrary(Library library);
+
 }

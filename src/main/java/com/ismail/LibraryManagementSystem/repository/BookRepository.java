@@ -16,4 +16,5 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
     List<Book> findByGenreContainingIgnoreCase(String genre);
 
+    boolean existsById(Long id);
 }

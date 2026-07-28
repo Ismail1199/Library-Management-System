@@ -1,10 +1,16 @@
 package com.ismail.LibraryManagementSystem.controller;
 
 import com.ismail.LibraryManagementSystem.dto.request.CreateBookRequestDTO;
+import com.ismail.LibraryManagementSystem.dto.request.UpdateBookRequestDTO;
+import com.ismail.LibraryManagementSystem.dto.response.BookDetailsResponseDTO;
 import com.ismail.LibraryManagementSystem.dto.response.CreateBookResponseDTO;
 import com.ismail.LibraryManagementSystem.dto.response.SearchBookResponseDTO;
+import com.ismail.LibraryManagementSystem.dto.response.UpdateBookResponseDTO;
+import com.ismail.LibraryManagementSystem.entity.Book;
 import com.ismail.LibraryManagementSystem.service.BookService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,10 +26,12 @@ public class BookController {
     }
 
     @PostMapping
-    public CreateBookResponseDTO createBook(
-            @Valid @RequestBody CreateBookRequestDTO dto) {
+    public ResponseEntity<CreateBookResponseDTO> createBook(
+            @Valid @RequestBody CreateBookRequestDTO dto){
 
-        return service.createBook(dto);
+        CreateBookResponseDTO response = service.createBook(dto);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/search/title")
@@ -46,4 +54,43 @@ public class BookController {
 
         return service.searchByGenre(genre);
     }
+
+    @GetMapping
+    public List<Book> getAllBooks(){
+
+        return service.getAllBooks();
+
+    }
+
+    @GetMapping("/{id}")
+    public BookDetailsResponseDTO getBookById(
+            @PathVariable Long id){
+
+        return service.getBookById(id);
+
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<UpdateBookResponseDTO> updateBook(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateBookRequestDTO dto){
+
+        return ResponseEntity.ok(
+                service.updateBook(id,dto)
+        );
+
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteBook(
+            @PathVariable Long id){
+
+        service.deleteBook(id);
+
+        return ResponseEntity.ok(
+                "Book deleted successfully"
+        );
+
+    }
+
 }

@@ -1,9 +1,12 @@
 package com.ismail.LibraryManagementSystem.controller;
 
+import com.ismail.LibraryManagementSystem.dto.auth.UserProfileResponseDTO;
+import org.springframework.security.core.Authentication;
 import com.ismail.LibraryManagementSystem.dto.request.RegisterUserRequestDTO;
 import com.ismail.LibraryManagementSystem.dto.response.RegisterUserResponseDTO;
 import com.ismail.LibraryManagementSystem.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,9 +20,25 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public RegisterUserResponseDTO register(
-            @Valid @RequestBody RegisterUserRequestDTO dto) {
+    public ResponseEntity<RegisterUserResponseDTO> register(
+            @Valid @RequestBody RegisterUserRequestDTO dto){
 
-        return service.register(dto);
+        RegisterUserResponseDTO response = service.register(dto);
+
+        return ResponseEntity.status(201).body(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileResponseDTO> me(
+            Authentication authentication){
+
+        return ResponseEntity.ok(
+
+                service.getCurrentUser(
+                        authentication.getName()
+                )
+
+        );
+
     }
 }

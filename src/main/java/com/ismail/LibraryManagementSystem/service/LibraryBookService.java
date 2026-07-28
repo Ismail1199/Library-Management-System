@@ -43,12 +43,23 @@ public class LibraryBookService {
                         .orElseThrow(() ->
                                 new ResourceNotFoundException("Book not found"));
 
-        if(libraryBookRepository
-                .findByLibraryAndBook(library,book)
-                .isPresent()) {
+        LibraryBook existing = libraryBookRepository
+                .findByLibraryAndBook(library, book)
+                .orElse(null);
 
-            throw new DuplicateLibraryBookException(
-                    "Book already exists in this library");
+        if (existing != null) {
+
+            existing.setAvailableCopies(
+                    existing.getAvailableCopies() + dto.getAvailableCopies()
+            );
+
+            existing.setAvailable(true);
+
+            existing.setRackNumber(dto.getRackNumber());
+
+            libraryBookRepository.save(existing);
+
+            return "Inventory updated successfully.";
         }
 
         LibraryBook libraryBook = new LibraryBook();

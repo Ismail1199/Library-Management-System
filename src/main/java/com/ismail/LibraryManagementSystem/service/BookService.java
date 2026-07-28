@@ -1,12 +1,12 @@
 package com.ismail.LibraryManagementSystem.service;
 
 import com.ismail.LibraryManagementSystem.dto.request.CreateBookRequestDTO;
-import com.ismail.LibraryManagementSystem.dto.response.CreateBookResponseDTO;
-import com.ismail.LibraryManagementSystem.dto.response.LibraryAvailabilityDTO;
-import com.ismail.LibraryManagementSystem.dto.response.SearchBookResponseDTO;
+import com.ismail.LibraryManagementSystem.dto.request.UpdateBookRequestDTO;
+import com.ismail.LibraryManagementSystem.dto.response.*;
 import com.ismail.LibraryManagementSystem.entity.Book;
 import com.ismail.LibraryManagementSystem.entity.LibraryBook;
 import com.ismail.LibraryManagementSystem.exception.DuplicateBookException;
+import com.ismail.LibraryManagementSystem.exception.ResourceNotFoundException;
 import com.ismail.LibraryManagementSystem.repository.BookRepository;
 import com.ismail.LibraryManagementSystem.repository.LibraryBookRepository;
 import org.springframework.stereotype.Service;
@@ -25,6 +25,7 @@ public class BookService {
 
         this.repository = repository;
         this.libraryBookRepository = libraryBookRepository;
+
     }
 
     public CreateBookResponseDTO createBook(CreateBookRequestDTO dto) {
@@ -123,5 +124,100 @@ public class BookService {
         response.setLibraries(libraries);
 
         return response;
+    }
+
+    public List<Book> getAllBooks(){
+
+        return repository.findAll();
+
+    }
+
+    public BookDetailsResponseDTO getBookById(Long id) {
+
+        Book book = repository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Book not found"));
+
+        BookDetailsResponseDTO response = new BookDetailsResponseDTO();
+
+        response.setId(book.getId());
+        response.setTitle(book.getTitle());
+        response.setAuthor(book.getAuthor());
+        response.setGenre(book.getGenre());
+        response.setIsbn(book.getIsbn());
+        response.setPublicationYear(book.getPublicationYear());
+        response.setDescription(book.getDescription());
+
+        List<LibraryBook> libraryBooks =
+                libraryBookRepository.findByBook(book);
+
+        List<BookLibraryDTO> libraries = libraryBooks.stream()
+                .map(lb -> {
+
+                    BookLibraryDTO dto = new BookLibraryDTO();
+
+                    dto.setLibraryId(lb.getLibrary().getId());
+                    dto.setLibraryName(lb.getLibrary().getName());
+                    dto.setAddress(lb.getLibrary().getAddress());
+
+                    dto.setRackNumber(lb.getRackNumber());
+                    dto.setAvailableCopies(lb.getAvailableCopies());
+                    dto.setAvailable(lb.getAvailable());
+
+                    return dto;
+
+                })
+                .toList();
+
+        response.setLibraries(libraries);
+
+        return response;
+
+    }
+
+    public UpdateBookResponseDTO updateBook(
+            Long id,
+            UpdateBookRequestDTO dto){
+
+        Book book = repository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Book not found"));
+
+        book.setTitle(dto.getTitle());
+        book.setAuthor(dto.getAuthor());
+        book.setGenre(dto.getGenre());
+        book.setDescription(dto.getDescription());
+        book.setIsbn(dto.getIsbn());
+        book.setPublicationYear(dto.getPublicationYear());
+
+        repository.save(book);
+
+        UpdateBookResponseDTO response =
+                new UpdateBookResponseDTO();
+
+        response.setId(book.getId());
+        response.setTitle(book.getTitle());
+        response.setAuthor(book.getAuthor());
+        response.setGenre(book.getGenre());
+        response.setDescription(book.getDescription());
+        response.setIsbn(book.getIsbn());
+        response.setPublicationYear(book.getPublicationYear());
+
+        return response;
+    }
+
+    public void deleteBook(Long id){
+
+        Book book = repository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Book not found"));
+
+        if(libraryBookRepository.existsByBook(book)){
+            throw new RuntimeException(
+                    "Book exists in library inventory");
+        }
+
+        repository.delete(book);
+
     }
 }

@@ -22,4 +22,8 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    @ManyToOne
+    @JoinColumn(name = "library_id")
+    private Library library;
 }
